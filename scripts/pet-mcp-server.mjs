@@ -48,6 +48,7 @@ function readOfflineConfig() {
     ReadyTimeoutSec: 30,
     Scale: 1.0,
     AutoWalk: true,
+    CrossMonitorWalk: false,
     EyeFollow: true,
     AutoStartOnBoot: true,
     CheckUpdatesOnStartup: true,
@@ -325,6 +326,7 @@ async function getSnapshot() {
     pinnedConversationId: cfg.PinnedConversationId || '',
     readyTimeoutSec: typeof cfg.ReadyTimeoutSec === 'number' ? cfg.ReadyTimeoutSec : 30,
     autoWalk: cfg.AutoWalk !== false,
+    crossMonitorWalk: !!cfg.CrossMonitorWalk,
     eyeFollow: cfg.EyeFollow !== false,
     boredomIdle: cfg.BoredomIdle !== false,
     keyMouseInteract: cfg.KeyMouseInteract !== false,
@@ -413,6 +415,10 @@ async function applySetting(args = {}) {
     const b = parseBool(value, true);
     writeOfflineConfig({ AutoWalk: b });
     if (isRunning) await httpRequest('POST', '/control', { action: 'autoWalk', value: String(b) });
+  } else if (action === 'crossMonitorWalk') {
+    const b = parseBool(value, false);
+    writeOfflineConfig({ CrossMonitorWalk: b });
+    if (isRunning) await httpRequest('POST', '/control', { action: 'crossMonitorWalk', value: String(b) });
   } else if (action === 'eyeFollow') {
     const b = parseBool(value, true);
     writeOfflineConfig({ EyeFollow: b });
@@ -512,6 +518,7 @@ async function applySetting(args = {}) {
     if (args.bubbleMode !== undefined) patch.BubbleMode = String(args.bubbleMode);
     if (args.language !== undefined) patch.Language = String(args.language).toLowerCase();
     if (args.autoWalk !== undefined) patch.AutoWalk = parseBool(args.autoWalk, true);
+    if (args.crossMonitorWalk !== undefined) patch.CrossMonitorWalk = parseBool(args.crossMonitorWalk, false);
     if (args.eyeFollow !== undefined) patch.EyeFollow = parseBool(args.eyeFollow, true);
     if (args.boredomIdle !== undefined) patch.BoredomIdle = parseBool(args.boredomIdle, true);
     if (args.keyMouseInteract !== undefined) patch.KeyMouseInteract = parseBool(args.keyMouseInteract, true);
@@ -532,6 +539,7 @@ async function applySetting(args = {}) {
           bubbleMode: patch.BubbleMode,
           language: patch.Language,
           autoWalk: patch.AutoWalk,
+          crossMonitorWalk: patch.CrossMonitorWalk,
           eyeFollow: patch.EyeFollow,
           boredomIdle: patch.BoredomIdle,
           keyMouseInteract: patch.KeyMouseInteract,
@@ -561,6 +569,7 @@ const TOOLS = [
         bubbleMode: { type: 'string', description: 'Bubble mode: always/alerts/off' },
         language: { type: 'string', description: 'Language: auto/en/zh' },
         autoWalk: { type: 'boolean', description: 'Idle roaming toggle' },
+        crossMonitorWalk: { type: 'boolean', description: 'Allow idle roaming across displays toggle' },
         eyeFollow: { type: 'boolean', description: '16-direction eye follow cursor toggle' },
         boredomIdle: { type: 'boolean', description: 'Tiered boredom idle & sleeping Zzz toggle' },
         keyMouseInteract: { type: 'boolean', description: 'Typing rhythm & cursor facing interaction toggle' },
