@@ -53,6 +53,7 @@ namespace AntigravityPet
         public int ReadyTimeoutSec { get; set; } // 0 = never auto-hide, default 30s
         public bool SnapToAgy { get; set; }
         public bool HideOnFullscreen { get; set; }
+        public bool BubbleApproval { get; set; }
         public string Accessory { get; set; }    // none | slot1 | slot2 | slot3 | slot4 | surprise
         public bool AccessoriesStarUnlocked { get; set; }
         public List<string> SurpriseCurrentPair { get; set; }
@@ -85,6 +86,7 @@ namespace AntigravityPet
             ReadyTimeoutSec = 30;
             SnapToAgy = false;
             HideOnFullscreen = true;
+            BubbleApproval = false;
             Accessory = "none";
             AccessoriesStarUnlocked = false;
             SurpriseCurrentPair = new List<string>();
@@ -5637,6 +5639,7 @@ namespace AntigravityPet
                                     readyTimeoutSec = _config.ReadyTimeoutSec,
                                     snapToAgy = _config.SnapToAgy,
                                     hideOnFullscreen = _config.HideOnFullscreen,
+                                    bubbleApproval = _config.BubbleApproval,
                                     accessory = (string.IsNullOrWhiteSpace(_config.Accessory) || _config.Accessory.Equals("auto", StringComparison.OrdinalIgnoreCase)) ? "none" : _config.Accessory,
                                     effectiveAccessory = GetEffectiveAccessoryId(),
                                     accessorySupported = IsAccessorySupportedForCurrentSkin(),
@@ -6032,6 +6035,12 @@ namespace AntigravityPet
                             SaveConfig();
                             RebuildContextMenu();
                         }
+                        else if (action == "bubbleapproval")
+                        {
+                            _config.BubbleApproval = ParseBoolStr(val, !_config.BubbleApproval);
+                            SaveConfig();
+                            RebuildContextMenu();
+                        }
                         else if (action == "accessory")
                         {
                             string reqAcc = string.IsNullOrWhiteSpace(val) ? "none" : val.Trim().ToLowerInvariant();
@@ -6156,6 +6165,7 @@ namespace AntigravityPet
             if (data.ContainsKey("soundAlert")) _config.SoundAlert = GetBool(data, "soundAlert", _config.SoundAlert);
             if (data.ContainsKey("snapToAgy")) _config.SnapToAgy = GetBool(data, "snapToAgy", _config.SnapToAgy);
             if (data.ContainsKey("hideOnFullscreen")) _config.HideOnFullscreen = GetBool(data, "hideOnFullscreen", _config.HideOnFullscreen);
+            if (data.ContainsKey("bubbleApproval")) _config.BubbleApproval = GetBool(data, "bubbleApproval", _config.BubbleApproval);
             if (data.ContainsKey("accessoriesStarUnlocked")) { _config.AccessoriesStarUnlocked = GetBool(data, "accessoriesStarUnlocked", _config.AccessoriesStarUnlocked); UpdateAccessoryVisual(); }
             if (data.ContainsKey("accessory") && data["accessory"] != null)
             {

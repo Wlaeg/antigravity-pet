@@ -28,6 +28,7 @@ struct PetConfig: Codable {
     var ToolCallsCount: Int = 0
     var SnapToAgy: Bool = false
     var HideOnFullscreen: Bool = true
+    var BubbleApproval: Bool = false
     var CheckUpdatesOnStartup: Bool = true
     var Accessory: String = "none"
     var AccessoriesStarUnlocked: Bool = false
@@ -42,7 +43,7 @@ struct PetConfig: Codable {
         case Enabled, Skin, Left, Top, Topmost, BubbleMode, BubbleStyle
         case PinnedConversationId, ReadyTimeoutSec, Scale, AutoWalk, EyeFollow
         case AutoStartOnBoot, SoundAlert, Language, AgyDetectedLocale
-        case CompletedTasksCount, ToolCallsCount, SnapToAgy, HideOnFullscreen
+        case CompletedTasksCount, ToolCallsCount, SnapToAgy, HideOnFullscreen, BubbleApproval
         case CheckUpdatesOnStartup, Accessory, AccessoriesStarUnlocked
         case SurpriseCurrentPair, SurpriseCountdown, SurprisePackGenerated, UserStarterAccessories
     }
@@ -69,6 +70,7 @@ struct PetConfig: Codable {
         ToolCallsCount = (try? c.decodeIfPresent(Int.self, forKey: .ToolCallsCount)) ?? 0
         SnapToAgy = (try? c.decodeIfPresent(Bool.self, forKey: .SnapToAgy)) ?? false
         HideOnFullscreen = (try? c.decodeIfPresent(Bool.self, forKey: .HideOnFullscreen)) ?? true
+        BubbleApproval = (try? c.decodeIfPresent(Bool.self, forKey: .BubbleApproval)) ?? false
         CheckUpdatesOnStartup = (try? c.decodeIfPresent(Bool.self, forKey: .CheckUpdatesOnStartup)) ?? true
         let rawAcc = (try? c.decodeIfPresent(String.self, forKey: .Accessory)) ?? "none"
         Accessory = (rawAcc.lowercased() == "auto" || rawAcc.isEmpty) ? "none" : rawAcc
@@ -2366,6 +2368,8 @@ final class PetController: NSObject, NSApplicationDelegate {
                 config.SnapToAgy = (val.lowercased() == "true" || val == "1"); saveConfig()
             case "hideonfullscreen":
                 config.HideOnFullscreen = (val.lowercased() == "true" || val == "1"); saveConfig()
+            case "bubbleapproval":
+                config.BubbleApproval = (val.lowercased() == "true" || val == "1"); saveConfig()
             case "accessory":
                 var reqAcc = val.isEmpty ? "none" : val.lowercased()
                 if reqAcc == "auto" || (reqAcc != "none" && accessoryUnlockMilestone(reqAcc) <= 0) { reqAcc = "none" }
@@ -2393,6 +2397,7 @@ final class PetController: NSObject, NSApplicationDelegate {
                 if let ab = body["autoStartOnBoot"] as? Bool { config.AutoStartOnBoot = ab }
                 if let cu = body["checkUpdatesOnStartup"] as? Bool { config.CheckUpdatesOnStartup = cu }
                 if let sa = body["soundAlert"] as? Bool { config.SoundAlert = sa }
+                if let ba = body["bubbleApproval"] as? Bool { config.BubbleApproval = ba }
                 saveConfig()
             default: break
             }
@@ -2437,6 +2442,7 @@ final class PetController: NSObject, NSApplicationDelegate {
             "readyTimeoutSec": config.ReadyTimeoutSec,
             "snapToAgy": config.SnapToAgy,
             "hideOnFullscreen": config.HideOnFullscreen,
+            "bubbleApproval": config.BubbleApproval,
             "accessory": (config.Accessory.lowercased() == "auto" || config.Accessory.isEmpty) ? "none" : config.Accessory,
             "effectiveAccessory": effectiveAccessory(),
             "accessorySupported": isAccessorySupportedForCurrentSkin(),

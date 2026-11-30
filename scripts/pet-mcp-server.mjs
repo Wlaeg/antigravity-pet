@@ -52,6 +52,7 @@ function readOfflineConfig() {
     AutoStartOnBoot: true,
     CheckUpdatesOnStartup: true,
     SoundAlert: false,
+    BubbleApproval: false,
     Language: 'auto',
     AgyDetectedLocale: '',
     CompletedTasksCount: 0,
@@ -332,6 +333,7 @@ async function getSnapshot() {
     autoStartOnBoot: cfg.AutoStartOnBoot !== false,
     checkUpdatesOnStartup: cfg.CheckUpdatesOnStartup !== false,
     soundAlert: !!cfg.SoundAlert,
+    bubbleApproval: !!cfg.BubbleApproval,
     language: cfg.Language || 'auto',
     effectiveLanguage: effLang,
     activeTasks: 0,
@@ -454,6 +456,10 @@ async function applySetting(args = {}) {
     const b = parseBool(value, true);
     writeOfflineConfig({ HideOnFullscreen: b });
     if (isRunning) await httpRequest('POST', '/control', { action: 'hideOnFullscreen', value: String(b) });
+  } else if (action === 'bubbleApproval') {
+    const b = parseBool(value, false);
+    writeOfflineConfig({ BubbleApproval: b });
+    if (isRunning) await httpRequest('POST', '/control', { action: 'bubbleApproval', value: String(b) });
   } else if (action === 'accessory') {
     const acc = String(value || args.accessory || 'auto').toLowerCase();
     writeOfflineConfig({ Accessory: acc });
@@ -522,6 +528,7 @@ async function applySetting(args = {}) {
     }
     if (args.soundAlert !== undefined) patch.SoundAlert = parseBool(args.soundAlert, false);
     if (args.checkUpdatesOnStartup !== undefined) patch.CheckUpdatesOnStartup = parseBool(args.checkUpdatesOnStartup, true);
+    if (args.bubbleApproval !== undefined) patch.BubbleApproval = parseBool(args.bubbleApproval, false);
     if (Object.keys(patch).length > 0) {
       writeOfflineConfig(patch);
       if (isRunning) {
@@ -538,7 +545,8 @@ async function applySetting(args = {}) {
           topmost: patch.Topmost,
           autoStartOnBoot: patch.AutoStartOnBoot,
           checkUpdatesOnStartup: patch.CheckUpdatesOnStartup,
-          soundAlert: patch.SoundAlert
+          soundAlert: patch.SoundAlert,
+          bubbleApproval: patch.BubbleApproval
         });
       }
     }
@@ -566,7 +574,8 @@ const TOOLS = [
         keyMouseInteract: { type: 'boolean', description: 'Typing rhythm & cursor facing interaction toggle' },
         topmost: { type: 'boolean', description: 'Always on top toggle' },
         autoStartOnBoot: { type: 'boolean', description: 'Launch at login toggle' },
-        soundAlert: { type: 'boolean', description: 'Completion sound alert toggle' }
+        soundAlert: { type: 'boolean', description: 'Completion sound alert toggle' },
+        bubbleApproval: { type: 'boolean', description: 'Inline pet bubble approval for high-risk shell commands (default false)' }
       }
     },
     _meta: {

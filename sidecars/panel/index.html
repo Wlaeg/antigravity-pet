@@ -1505,6 +1505,16 @@
           <input class="num-input" id="rtCustom" type="number" min="0" max="3600" title="Seconds" data-i18n-title="secTitle" onchange="if(this.value!=='')setOpt('readyTimeoutSec',this.value)" />
         </div>
       </div>
+
+      <div class="toggle-list">
+        <div class="toggle-item">
+          <div>
+            <div class="seg-label" data-i18n="tApproval">Inline Command Approval</div>
+            <div class="seg-sub" data-i18n="tApprovalSub">Prompt Allow / Deny in the pet bubble for high-risk shell commands (off by default for Turbo mode compatibility)</div>
+          </div>
+          <div class="switch" id="swApproval" role="switch" tabindex="0" onclick="toggleOpt('bubbleApproval')"></div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -1748,6 +1758,8 @@
       readyLabel: 'Notice Bubble Auto-Hide',
       readySub: 'Auto-dismiss completion, accessory unlock, and update bubbles (default 30s)',
       rtNever: 'Never',
+      tApproval: 'Inline Command Approval',
+      tApprovalSub: 'Prompt Allow / Deny in the pet bubble for high-risk shell commands (off by default for Turbo mode compatibility)',
       accLabel: 'Growth Accessory',
       accSub: 'Auto-unlocks pixel gear by completed task milestones (20/50/100/150/200)',
       accAuto: 'Auto',
@@ -1888,6 +1900,8 @@
       readyLabel: '通知气泡自动隐藏',
       readySub: '完成任务、解锁配饰及更新提示等气泡的自动消失时长（默认 30 秒）',
       rtNever: '不消失',
+      tApproval: '气泡审批高危命令',
+      tApprovalSub: '高危终端命令在宠物气泡中弹出允许/拒绝确认（默认关闭，兼容 Turbo 模式）',
       accLabel: '成长像素配饰',
       accSub: '随累计完成任务数自动解锁（20/50/100/150/200）',
       accAuto: '自动',
@@ -2440,6 +2454,7 @@
     setSw('swSound', !!data.soundAlert);
     setSw('swSnap', !!data.snapToAgy);
     setSw('swFs', data.hideOnFullscreen !== false);
+    setSw('swApproval', !!data.bubbleApproval);
     setSw('swCheckUpdates', data.checkUpdatesOnStartup !== false);
 
     var convList = document.getElementById('convList');
@@ -2563,7 +2578,7 @@
 
   function toggleOpt(key) {
     if (!currentData) return;
-    var cur = (key === 'soundAlert' || key === 'snapToAgy') ? !!currentData[key] : (currentData[key] !== false);
+    var cur = (key === 'soundAlert' || key === 'snapToAgy' || key === 'bubbleApproval') ? !!currentData[key] : (currentData[key] !== false);
     setOpt(key, !cur);
   }
 

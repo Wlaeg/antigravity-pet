@@ -128,6 +128,17 @@ function isPetEnabledInConfig() {
   }
 }
 
+function isBubbleApprovalEnabledInConfig() {
+  try {
+    const cfgPath = getConfigPath();
+    if (!fs.existsSync(cfgPath)) return false;
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8').replace(/^\uFEFF/, ''));
+    return cfg.BubbleApproval === true;
+  } catch {
+    return false;
+  }
+}
+
 function launchPetInRealDesktop() {
   return new Promise((resolve) => {
     if (IS_MAC) {
@@ -488,7 +499,7 @@ async function main() {
     const isHighRisk = isRunCommand && /(\brm\s+-rf?\b|\bRemove-Item\b|\bdel\s+\/|\bformat\s+|\bgit\s+push\b|\bgit\s+reset\s+--hard\b|\bshutdown\b|\breg\s+delete\b)/i.test(cmdLine);
 
     let approvalDecision = null;
-    if (isHighRisk) {
+    if (isHighRisk && isBubbleApprovalEnabledInConfig()) {
       const alive = await checkHealth(150);
       if (alive) {
         const token = readHttpToken();

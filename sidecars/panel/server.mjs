@@ -71,6 +71,7 @@ function readOfflineConfig() {
     ToolCallsCount: 0,
     SnapToAgy: false,
     HideOnFullscreen: true,
+    BubbleApproval: false,
     Accessory: 'none',
     AccessoriesStarUnlocked: false,
     SurpriseCurrentPair: [],
@@ -559,6 +560,7 @@ function buildOfflineStatus(cfg) {
     readyTimeoutSec: typeof cfg.ReadyTimeoutSec === 'number' ? cfg.ReadyTimeoutSec : 30,
     snapToAgy: !!cfg.SnapToAgy,
     hideOnFullscreen: cfg.HideOnFullscreen !== false,
+    bubbleApproval: !!cfg.BubbleApproval,
     accessory: (cfg.Accessory && ACCESSORY_MILESTONES[String(cfg.Accessory).toLowerCase()]) ? String(cfg.Accessory).toLowerCase() : 'none',
     effectiveAccessory: accessorySupported ? resolveEffectiveAccessory(cfg.Accessory, cfg.CompletedTasksCount, !!cfg.AccessoriesStarUnlocked) : 'none',
     accessorySupported,
@@ -872,6 +874,10 @@ export async function applySetting(args = {}) {
     const b = parseBool(value, true);
     writeOfflineConfig({ HideOnFullscreen: b });
     if (isRunning) await httpRequest('POST', '/control', { action: 'hideOnFullscreen', value: String(b) });
+  } else if (action === 'bubbleApproval') {
+    const b = parseBool(value, false);
+    writeOfflineConfig({ BubbleApproval: b });
+    if (isRunning) await httpRequest('POST', '/control', { action: 'bubbleApproval', value: String(b) });
   } else if (action === 'accessory') {
     let acc = String(value || args.accessory || 'none').toLowerCase();
     if (acc === 'auto' || !acc || (acc !== 'none' && !ACCESSORY_MILESTONES[acc])) acc = 'none';
