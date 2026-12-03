@@ -115,6 +115,28 @@
       "localPreview": "community/previews/gemini-chan.png",
       "previewUrl": "https://raw.githubusercontent.com/Wlaeg/antigravity-pet/main/community/previews/gemini-chan.png",
       "githubUrl": "https://github.com/Wlaeg/antigravity-pet/issues/10"
+    },
+    {
+      "id": "aemeath",
+      "displayName": "爱弥斯 (Aemeath)",
+      "description": "Q-style pixel Aemeath (Wuthering Waves unofficial fan art) adapted for Antigravity Pet v3 (8x11 1536x2288 RGBA PNG with 9 full animated states including idle, walk, wave, jump, failed, waiting, sunglasses working anim, and review celebration). Upstream MIT pixel assets credit: lzy-buaa-jdi/ameath & cuNuo/aemeath-mini-codex-pet (original LICENSE & NOTICE.md included in zip).",
+      "author": "1kxifan",
+      "themeColor": "#F472B6",
+      "version": "1.0.0",
+      "tags": [
+        "pixel",
+        "anime",
+        "working-anim",
+        "aemeath",
+        "wuthering-waves"
+      ],
+      "hasWorkingAnim": true,
+      "updatedAt": "2026-12-03",
+      "localZip": "community/packs/aemeath.zip",
+      "zipUrl": "https://raw.githubusercontent.com/Wlaeg/antigravity-pet/main/community/packs/aemeath.zip",
+      "localPreview": "community/previews/aemeath.png",
+      "previewUrl": "https://raw.githubusercontent.com/Wlaeg/antigravity-pet/main/community/previews/aemeath.png",
+      "githubUrl": "https://github.com/Wlaeg/antigravity-pet/issues/15"
     }
   ]
 }
