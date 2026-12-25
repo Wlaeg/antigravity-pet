@@ -62,6 +62,7 @@ namespace AntigravityPet
         public List<string> UserStarterAccessories { get; set; }
         public double Scale { get; set; }       // 0.33 ~ 3.0 (default 1.0)
         public bool AutoWalk { get; set; }
+        public bool CrossMonitorWalk { get; set; }
         public bool EyeFollow { get; set; }
         public bool BoredomIdle { get; set; }
         public bool KeyMouseInteract { get; set; }
@@ -95,6 +96,7 @@ namespace AntigravityPet
             UserStarterAccessories = new List<string>();
             Scale = 1.0;
             AutoWalk = true;
+            CrossMonitorWalk = false;
             EyeFollow = true;
             BoredomIdle = true;
             KeyMouseInteract = true;
@@ -2120,9 +2122,20 @@ namespace AntigravityPet
         private void StartRandomWalk(bool shortRange = false)
         {
             if (_currentPack == null) return;
-            var wa = GetCurrentMonitorWorkArea();
-            double minLeft = wa.Left + 16;
-            double maxLeft = wa.Right - Width - 16;
+            double minLeft;
+            double maxLeft;
+            if (_config.CrossMonitorWalk)
+            {
+                double vsLeft = SystemParameters.VirtualScreenLeft;
+                minLeft = vsLeft + 16;
+                maxLeft = vsLeft + SystemParameters.VirtualScreenWidth - Width - 16;
+            }
+            else
+            {
+                var wa = GetCurrentMonitorWorkArea();
+                minLeft = wa.Left + 16;
+                maxLeft = wa.Right - Width - 16;
+            }
             if (maxLeft - minLeft < 120) return;
 
             double dist = shortRange ? _rng.Next(55, 115) : _rng.Next(110, 260);
@@ -2468,6 +2481,12 @@ namespace AntigravityPet
                 else
                 {
                     Left += Math.Sign(diff) * step;
+                }
+                if (_config.CrossMonitorWalk)
+                {
+                    var curWa = GetCurrentMonitorWorkArea();
+                    if (Top < curWa.Top) Top = curWa.Top;
+                    if (Top > curWa.Bottom - Height) Top = Math.Max(curWa.Top, curWa.Bottom - Height);
                 }
             }
 
@@ -5645,6 +5664,7 @@ namespace AntigravityPet
                                     accessorySupported = IsAccessorySupportedForCurrentSkin(),
                                     accessoriesStarUnlocked = _config.AccessoriesStarUnlocked,
                                     autoWalk = _config.AutoWalk,
+                                    crossMonitorWalk = _config.CrossMonitorWalk,
                                     eyeFollow = _config.EyeFollow,
                                     boredomIdle = _config.BoredomIdle,
                                     keyMouseInteract = _config.KeyMouseInteract,
@@ -5977,6 +5997,11 @@ namespace AntigravityPet
                             SaveConfig();
                             RebuildContextMenu();
                         }
+                        else if (action == "crossmonitorwalk")
+                        {
+                            _config.CrossMonitorWalk = ParseBoolStr(val, !_config.CrossMonitorWalk);
+                            SaveConfig();
+                        }
                         else if (action == "eyefollow")
                         {
                             _config.EyeFollow = ParseBoolStr(val, !_config.EyeFollow);
@@ -6156,6 +6181,7 @@ namespace AntigravityPet
                 if (lg == "auto" || lg == "en" || lg == "zh") _config.Language = lg;
             }
             if (data.ContainsKey("autoWalk")) { _config.AutoWalk = GetBool(data, "autoWalk", _config.AutoWalk); if (!_config.AutoWalk) CancelWalk(); }
+            if (data.ContainsKey("crossMonitorWalk")) _config.CrossMonitorWalk = GetBool(data, "crossMonitorWalk", _config.CrossMonitorWalk);
             if (data.ContainsKey("eyeFollow")) { _config.EyeFollow = GetBool(data, "eyeFollow", _config.EyeFollow); SyncEyeFollowListener(); }
             if (data.ContainsKey("boredomIdle")) { _config.BoredomIdle = GetBool(data, "boredomIdle", _config.BoredomIdle); if (!_config.BoredomIdle) InterruptBoredom(false); }
             if (data.ContainsKey("keyMouseInteract")) { _config.KeyMouseInteract = GetBool(data, "keyMouseInteract", _config.KeyMouseInteract); SyncKeyMouseListeners(); }

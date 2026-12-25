@@ -61,6 +61,7 @@ function readOfflineConfig() {
     ReadyTimeoutSec: 30,
     Scale: 1.0,
     AutoWalk: true,
+    CrossMonitorWalk: false,
     EyeFollow: true,
     AutoStartOnBoot: true,
     CheckUpdatesOnStartup: true,
@@ -567,6 +568,7 @@ function buildOfflineStatus(cfg) {
     accessoriesStarUnlocked: !!cfg.AccessoriesStarUnlocked,
     accessoryMilestones: ACCESSORY_MILESTONES,
     autoWalk: cfg.AutoWalk !== false,
+    crossMonitorWalk: !!cfg.CrossMonitorWalk,
     eyeFollow: cfg.EyeFollow !== false,
     boredomIdle: cfg.BoredomIdle !== false,
     keyMouseInteract: cfg.KeyMouseInteract !== false,
@@ -829,6 +831,10 @@ export async function applySetting(args = {}) {
     const b = parseBool(value, true);
     writeOfflineConfig({ AutoWalk: b });
     if (isRunning) await httpRequest('POST', '/control', { action: 'autoWalk', value: String(b) });
+  } else if (action === 'crossMonitorWalk') {
+    const b = parseBool(value, false);
+    writeOfflineConfig({ CrossMonitorWalk: b });
+    if (isRunning) await httpRequest('POST', '/control', { action: 'crossMonitorWalk', value: String(b) });
   } else if (action === 'eyeFollow') {
     const b = parseBool(value, true);
     writeOfflineConfig({ EyeFollow: b });
