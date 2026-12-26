@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T14:21:56.093Z",
+  "updatedAt": "2026-12-26T18:59:22.855Z",
   "pets": {
     "cyber-panda": {
       "stars": 1,
@@ -20,11 +20,11 @@
     },
     "gemini-chan": {
       "stars": 0,
-      "downloads": 119
+      "downloads": 120
     },
     "aemeath": {
       "stars": 0,
-      "downloads": 24
+      "downloads": 25
     }
   }
 }
