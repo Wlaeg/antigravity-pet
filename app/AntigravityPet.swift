@@ -19,6 +19,7 @@ struct PetConfig: Codable {
     var ReadyTimeoutSec: Int = 30
     var Scale: Double = 1.0
     var AutoWalk: Bool = true
+    var CrossMonitorWalk: Bool = false
     var EyeFollow: Bool = true
     var AutoStartOnBoot: Bool = true
     var SoundAlert: Bool = false
@@ -41,7 +42,7 @@ struct PetConfig: Codable {
 
     enum CodingKeys: String, CodingKey {
         case Enabled, Skin, Left, Top, Topmost, BubbleMode, BubbleStyle
-        case PinnedConversationId, ReadyTimeoutSec, Scale, AutoWalk, EyeFollow
+        case PinnedConversationId, ReadyTimeoutSec, Scale, AutoWalk, CrossMonitorWalk, EyeFollow
         case AutoStartOnBoot, SoundAlert, Language, AgyDetectedLocale
         case CompletedTasksCount, ToolCallsCount, SnapToAgy, HideOnFullscreen, BubbleApproval
         case CheckUpdatesOnStartup, Accessory, AccessoriesStarUnlocked
@@ -61,6 +62,7 @@ struct PetConfig: Codable {
         ReadyTimeoutSec = (try? c.decodeIfPresent(Int.self, forKey: .ReadyTimeoutSec)) ?? 30
         Scale = (try? c.decodeIfPresent(Double.self, forKey: .Scale)) ?? 1.0
         AutoWalk = (try? c.decodeIfPresent(Bool.self, forKey: .AutoWalk)) ?? true
+        CrossMonitorWalk = (try? c.decodeIfPresent(Bool.self, forKey: .CrossMonitorWalk)) ?? false
         EyeFollow = (try? c.decodeIfPresent(Bool.self, forKey: .EyeFollow)) ?? true
         AutoStartOnBoot = (try? c.decodeIfPresent(Bool.self, forKey: .AutoStartOnBoot)) ?? true
         SoundAlert = (try? c.decodeIfPresent(Bool.self, forKey: .SoundAlert)) ?? false
@@ -1662,12 +1664,24 @@ final class PetController: NSObject, NSApplicationDelegate {
             // 待机散步
             if config.AutoWalk && !fullscreenPeekActive && !hiddenByFullscreen && dockSide.isEmpty {
                 if walkDir != 0 && now < walkUntil {
-                    if let screen = NSScreen.main?.visibleFrame {
+                    if let screen = walkBoundsVisibleFrame() {
                         var f = window.frame
                         let nx = f.origin.x + CGFloat(walkDir) * 34.0 * CGFloat(dt)
                         if nx <= screen.minX + 12 { walkDir = 1 }
                         else if nx + f.width >= screen.maxX - 12 { walkDir = -1 }
-                        else { f.origin.x = nx; window.setFrameOrigin(f.origin) }
+                        else {
+                            f.origin.x = nx
+                            if config.CrossMonitorWalk {
+                                let midX = nx + f.width / 2.0
+                                let midY = f.midY
+                                let targetScreen = NSScreen.screens.first(where: { $0.frame.contains(NSPoint(x: midX, y: midY)) || (midX >= $0.frame.minX && midX <= $0.frame.maxX) })?.visibleFrame ?? activeScreenVisibleFrame()
+                                if let cur = targetScreen {
+                                    if f.origin.y < cur.minY { f.origin.y = cur.minY }
+                                    if f.origin.y > cur.maxY - f.height { f.origin.y = max(cur.minY, cur.maxY - f.height) }
+                                }
+                            }
+                            window.setFrameOrigin(f.origin)
+                        }
                     }
                 } else if walkDir != 0 && now >= walkUntil {
                     walkDir = 0
@@ -1768,6 +1782,16 @@ final class PetController: NSObject, NSApplicationDelegate {
 
     func activeScreenVisibleFrame() -> NSRect? {
         return window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame
+    }
+
+    func walkBoundsVisibleFrame() -> NSRect? {
+        if config.CrossMonitorWalk {
+            let frames = NSScreen.screens.map { $0.visibleFrame }
+            if let first = frames.first {
+                return frames.dropFirst().reduce(first) { $0.union($1) }
+            }
+        }
+        return activeScreenVisibleFrame()
     }
 
     func isCursorInDockedZone(side: String) -> Bool {
@@ -2349,6 +2373,8 @@ final class PetController: NSObject, NSApplicationDelegate {
                 syncWindowSizeForBubbles()
             case "autowalk":
                 config.AutoWalk = (val.lowercased() == "true" || val == "1"); saveConfig()
+            case "crossmonitorwalk":
+                config.CrossMonitorWalk = (val.lowercased() == "true" || val == "1"); saveConfig()
             case "eyefollow":
                 config.EyeFollow = (val.lowercased() == "true" || val == "1"); saveConfig()
             case "topmost":
@@ -2392,6 +2418,7 @@ final class PetController: NSObject, NSApplicationDelegate {
                 if let bm = body["bubbleMode"] as? String { config.BubbleMode = bm }
                 if let lg = body["language"] as? String { config.Language = lg.lowercased() }
                 if let aw = body["autoWalk"] as? Bool { config.AutoWalk = aw }
+                if let cmw = body["crossMonitorWalk"] as? Bool { config.CrossMonitorWalk = cmw }
                 if let ef = body["eyeFollow"] as? Bool { config.EyeFollow = ef }
                 if let tm = body["topmost"] as? Bool { config.Topmost = tm; window.level = tm ? .floating : .normal }
                 if let ab = body["autoStartOnBoot"] as? Bool { config.AutoStartOnBoot = ab }
@@ -2448,6 +2475,7 @@ final class PetController: NSObject, NSApplicationDelegate {
             "accessorySupported": isAccessorySupportedForCurrentSkin(),
             "accessoriesStarUnlocked": config.AccessoriesStarUnlocked,
             "autoWalk": config.AutoWalk,
+            "crossMonitorWalk": config.CrossMonitorWalk,
             "eyeFollow": config.EyeFollow,
             "topmost": config.Topmost,
             "autoStartOnBoot": config.AutoStartOnBoot,
