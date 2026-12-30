@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T08:18:33.611Z",
+  "updatedAt": "2026-12-30T18:19:26.355Z",
   "pets": {
     "cyber-panda": {
       "stars": 1,
-      "downloads": 8
+      "downloads": 10
     },
     "pixel-octopus": {
       "stars": 0,
@@ -20,7 +20,7 @@
     },
     "gemini-chan": {
       "stars": 0,
-      "downloads": 129
+      "downloads": 132
     },
     "aemeath": {
       "stars": 0,
